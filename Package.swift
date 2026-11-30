@@ -13,7 +13,6 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/femimarket/api", branch: "main"),
-        .package(url: "https://github.com/femimarket/swift-project-service", branch: "main"),
         .package(url: "https://github.com/atelier-socle/swift-audio-marker", from: "0.1.1"),
     ],
     targets: [
@@ -21,7 +20,6 @@ let package = Package(
             name: "Generate2",
             dependencies: [
                 .product(name: "Api", package: "api"),
-                .product(name: "ProjectService", package: "swift-project-service"),
                 .product(name: "AudioMarker", package: "swift-audio-marker"),
             ],
             path: ".",

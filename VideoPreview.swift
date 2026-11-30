@@ -11,7 +11,7 @@
 import SwiftUI
 import AVKit
 import AVFoundation
-import ProjectService
+import Api
 
 struct VideoPreview: View {
     let video: GeneratedVideo

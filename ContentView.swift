@@ -14,7 +14,6 @@ import Observation
 import FoundationModels
 import Api
 import UIKit
-import ProjectService
 import ImageIO
 import UniformTypeIdentifiers
 
@@ -314,7 +313,6 @@ struct Generate: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isSelectingForVideo {
                 MakeVideoShelf(
-                    user: user, password: password,
                     isSelectingForVideo: $isSelectingForVideo,
                     selectedImageIds: $selectedImageIds,
                     imageLineIndex: $imageLineIndex,
@@ -335,7 +333,6 @@ struct Generate: View {
             GeneratingOverlay(kind: kind)
         case .grid:
             GridView(
-                user: user, password: password,
                 filter: $filter,
                 isSelectingForVideo: isSelectingForVideo,
                 selectedImageIds: $selectedImageIds,
@@ -485,9 +482,9 @@ struct Generate: View {
         }
         let prompt = "cinematic music video still, vivid color grade, dramatic lighting, expressive performer mid-motion, shallow depth of field, 35mm film grain, emotional and atmospheric"
         await withTaskGroup(of: (Data, String).self) { group in
-            group.addTask { (await Api.flux2Pro(user: user, password: password, prompt: prompt), "Flux2Pro") }
-            group.addTask { (await Api.nanoBanana2(user: user, password: password, prompt: prompt), "NanoBanana2") }
-            group.addTask { (await Api.zImageTurbo(user: user, password: password, prompt: prompt), "ZImageTurbo") }
+            group.addTask { (await Api.flux2Pro(prompt: prompt), "Flux2Pro") }
+            group.addTask { (await Api.nanoBanana2(prompt: prompt), "NanoBanana2") }
+            group.addTask { (await Api.zImageTurbo(prompt: prompt), "ZImageTurbo") }
             for await (data, model) in group {
                 let file = saveResponseData(data, model: model)
                 guard !queue.isEmpty else { continue }
@@ -577,8 +574,6 @@ private struct GeneratingOverlay: View {
 
 /// Commit shelf while picking pictures for a video (Photos pattern).
 private struct MakeVideoShelf: View {
-    let user: String
-    let password: String
     @Binding var isSelectingForVideo: Bool
     @Binding var selectedImageIds: [String]
     @Binding var imageLineIndex: [String: Int]
@@ -631,7 +626,6 @@ private struct MakeVideoShelf: View {
                 }
                 let instruction = "Convert these \(imagePrompts.count) image prompts into a timestamped music-video prompt with exactly \(imagePrompts.count) multishot timestamps. Under 100 words. Return only the prompt itself — no title, no preamble, no commentary, no trailing notes, no markdown.\n\n\(imagePrompts.joined(separator: "\n---\n"))"
                 let chatReply = await Api.qwen3_6_35b_a3b(
-                    user: user, password: password,
                     messages: [(role: .user, content: instruction)]
                 )
                 guard let prompt = chatReply.last?.content, !prompt.isEmpty else {
@@ -642,7 +636,6 @@ private struct MakeVideoShelf: View {
                     return
                 }
                 let videoData = await Api.ltx2_3a2v(
-                    user: user, password: password,
                     image: imageData, audio: audioData, prompt: prompt
                 )
                 let lineSubject: [String]? = {
@@ -679,8 +672,6 @@ private struct MakeVideoShelf: View {
 // MARK: - Grid
 
 private struct GridView: View {
-    let user: String
-    let password: String
     @Binding var filter: GridFilter
     let isSelectingForVideo: Bool
     @Binding var selectedImageIds: [String]
@@ -1011,9 +1002,9 @@ private struct GridView: View {
             pendingGenerations.append(contentsOf: pendings)
         }
         await withTaskGroup(of: (Data, String).self) { group in
-            group.addTask { (await Api.flux2Pro(user: user, password: password, prompt: prompt), "Flux2Pro") }
-            group.addTask { (await Api.nanoBanana2(user: user, password: password, prompt: prompt), "NanoBanana2") }
-            group.addTask { (await Api.zImageTurbo(user: user, password: password, prompt: prompt), "ZImageTurbo") }
+            group.addTask { (await Api.flux2Pro(prompt: prompt), "Flux2Pro") }
+            group.addTask { (await Api.nanoBanana2(prompt: prompt), "NanoBanana2") }
+            group.addTask { (await Api.zImageTurbo(prompt: prompt), "ZImageTurbo") }
             for await (data, model) in group {
                 let file = saveResponseData(data, prompt: prompt, model: model, subject: ["line:\(lineIndex)"])
                 guard !queue.isEmpty else { continue }

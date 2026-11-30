@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import ProjectService
+import Api
 
 // MARK: - Shimmer placeholder (used only by pending cells)
 

@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import ProjectService
+import Api
 
 // MARK: - Grid image cell
 

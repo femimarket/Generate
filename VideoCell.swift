@@ -9,7 +9,7 @@ import SwiftUI
 import AVKit
 import AVFoundation
 import UIKit
-import ProjectService
+import Api
 
 // MARK: - Authorized auto-muted looping video view
 
